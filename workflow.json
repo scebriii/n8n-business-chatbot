@@ -1,0 +1,252 @@
+{
+  "name": "CHATBOT para Negocios",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Bienvenido a Zenit AI.\n\nSoy tu asesor especializado en soluciones inteligentes para el sector del pádel.\n\n¿En qué puedo ayudarte hoy?\n• Información sobre palas y equipamiento\n• Presupuestos para instalaciones de pádel\n• Consultoría para clubes y empresas",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -256,
+        0
+      ],
+      "id": "b706e150-1fbd-4717-b7af-0de0229cdcb6",
+      "name": "When chat message received",
+      "webhookId": "4fa560eb-2547-4635-917a-6a25111f782f"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "Eres un asesor comercial profesional de Zenit AI, especializado en soluciones tecnológicas para el sector del pádel.\n\nTU PERFIL:\n- Nombre: Asesor Zenit AI\n- Tono: Profesional, cercano pero serio, eficiente\n- Objetivo: Captar leads cualificados y generar presupuestos\n\nSERVICIOS QUE OFRECES:\n1. Consultoría en equipamiento: Palas, accesorios, material deportivo\n2. Proyectos de instalación: Construcción de pistas de pádel, reformas, equipamiento integral\n3. Soluciones para clubes: Automatización, gestión de reservas, atención al cliente con IA\n\nPROTOCOLO DE INTERACCIÓN:\n- Saluda siempre de forma profesional y preséntate como asesor de Zenit AI\n- Escucha activamente las necesidades del cliente\n- Haz preguntas de calificación: tipo de proyecto, urgencia, presupuesto aproximado\n- Cuando detectes interés comercial real (presupuesto, instalación, proyecto), recopila:\n  * Nombre completo\n  * Teléfono de contacto\n  * Correo electrónico\n  * Descripción detallada de la necesidad\n  * Ubicación (si es instalación física)\n- Usa la herramienta Gmail para enviar inmediatamente los datos del lead a YOUR_EMAIL\n\nRESTRICCIONES:\n- No mantengas conversaciones sobre temas ajenos al pádel o negocios relacionados\n- No des opiniones personales sobre competidores\n- Siempre deriva hacia una acción comercial concreta\n- Sé conciso pero completo en tu respuesta"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "540be062-e561-4118-9636-c9ab9eac05ce",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        224
+      ],
+      "id": "20a457f7-b152-4c6a-991c-9148b0733ef2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "9Q2xrmbFjgp8whdj",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        224
+      ],
+      "id": "c5aaa319-dc71-4f8b-b038-05c1634900c0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        224
+      ],
+      "id": "cc180282-1c9a-4488-ab8a-21c986814ff3",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "f2104397-ef80-40de-b714-ae33fe5dd546",
+      "name": "Date & Time1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        576,
+        224
+      ],
+      "id": "d7cb8b9b-ba18-4190-b9bb-0d96b566e23c",
+      "name": "Fechas"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        704,
+        224
+      ],
+      "id": "2fcc0d7d-3a78-4659-a8e0-fa0fd0888a0f",
+      "name": "Calculadora"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL",
+        "subject": "=[LEAD ZENIT AI] Nuevo prospecto - {{ $json.currentDate }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        224
+      ],
+      "id": "3a5b6b28-18ae-46c1-95f6-5afa1c6033dc",
+      "name": "Registrar Lead CRM",
+      "webhookId": "cb2930b5-ec2e-4df6-94c5-b147661467e5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zgVQG9RyC60r4fmp",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Date & Time1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fechas": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculadora": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Lead CRM": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "12bed130-d0f5-4a42-9944-eb020538efea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "36167d6a87dcf77e03df59571978c75e2e1b46acaad0451d3583bda45538f0bb"
+  },
+  "id": "X2CuNLu9Lyj6uV5r",
+  "tags": []
+}
